@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/src/lib/auth/session";
 import { calcNetPayFromBaseline } from "@/src/lib/calculations/timeline";
 import { getCourseWeek } from "@/src/lib/calculations/course";
 import { getOpenAIKey } from "@/src/lib/env";
+import { chatModel, chatModelParams } from "@/src/lib/ai/chatModel";
 import {
   getAllocationTarget,
   getSemesterById,
@@ -77,6 +78,7 @@ function buildContext(data: {
 }
 
 async function generateRecommendations(apiKey: string, context: string): Promise<string> {
+  const model = chatModel();
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -84,7 +86,8 @@ async function generateRecommendations(apiKey: string, context: string): Promise
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      model: "gpt-4o",
+      model,
+      ...chatModelParams(model),
       messages: [
         {
           role: "system",
@@ -93,7 +96,7 @@ async function generateRecommendations(apiKey: string, context: string): Promise
         },
         { role: "user", content: context }
       ],
-      max_tokens: 700
+      max_completion_tokens: 700
     })
   });
   const json = await res.json() as { choices?: Array<{ message: { content: string } }>; error?: { message: string } };

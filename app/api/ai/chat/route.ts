@@ -3,6 +3,7 @@ import OpenAI from "openai";
 
 import { getCurrentUser } from "@/src/lib/auth/session";
 import { getOpenAIKey } from "@/src/lib/env";
+import { chatModel, chatModelParams } from "@/src/lib/ai/chatModel";
 import {
   getStudentEnrollment,
   getSemesterById,
@@ -339,9 +340,11 @@ export async function POST(request: Request) {
     let dataUpdated = false;
     let finalText = "";
 
+    const model = chatModel();
     for (let iteration = 0; iteration < 3; iteration++) {
       const response = await client.chat.completions.create({
-        model: "gpt-4o",
+        model,
+        ...chatModelParams(model),
         messages: chatMessages,
         tools: TOOLS,
         tool_choice: "auto"

@@ -70,7 +70,7 @@ Recorded during autonomous implementation session. Review and correct as needed.
 
 ## AI Assistant (feature/ai-assistant)
 
-21. **Model** — `gpt-4o` via the existing `openai` package and `OPENAI_API_KEY` env var. No new credentials needed.
+21. **Model** — `gpt-6-luna` (default, overridable with `OPENAI_MODEL`; `gpt-4o` retires 2027-01-14) via the existing `openai` package and `OPENAI_API_KEY` env var. No new credentials needed.
 
 22. **API key** — Reuses `OPENAI_API_KEY` already in `.env.local`. No additional setup required.
 

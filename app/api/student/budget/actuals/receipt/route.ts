@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/src/lib/auth/session";
 import { getOpenAIKey } from "@/src/lib/env";
+import { chatModel, chatModelParams } from "@/src/lib/ai/chatModel";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -71,6 +72,7 @@ export async function POST(request: Request) {
 
     const apiKey = getOpenAIKey();
 
+    const model = chatModel();
     const openaiRes = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -78,8 +80,9 @@ export async function POST(request: Request) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: "gpt-4o",
-        max_tokens: 200,
+        model,
+        ...chatModelParams(model),
+        max_completion_tokens: 200,
         messages: [
           {
             role: "user",
